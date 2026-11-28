@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Gửi tài liệu GTVN</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tài liệu GTVN">
+<title>Tài liệu GTVN</title>
 <style>
   :root { --c:#1a73e8; --bg:#f5f6f8; --card:#fff; --tx:#1f2328; --mu:#6b7280; --bd:#e3e5e8; --soft:#e8f0fe; }
   @media (prefers-color-scheme: dark) {
@@ -24,25 +26,30 @@
   .btn.small { flex:none; width:auto; padding:8px 12px; font-size:14px; }
   .btn:disabled { opacity:.45; }
   input[type=file] { display:none; }
+  input[type=text], input[type=email], input[type=password], select, textarea {
+    width:100%; padding:11px; border:1px solid var(--bd); border-radius:10px; font-size:16px; background:var(--card); color:var(--tx); font-family:inherit; }
+  textarea { min-height:70px; resize:vertical; }
+  label { display:block; font-size:13px; color:var(--mu); margin:12px 0 4px; }
+  label.opt { display:flex; align-items:flex-start; gap:8px; font-size:14px; color:var(--tx); margin:8px 0 0; }
+  label.opt input { margin-top:2px; width:18px; height:18px; flex:none; }
   .thumbs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
   .thumb { position:relative; aspect-ratio:3/4; border-radius:8px; overflow:hidden; background:#ccc; display:flex; align-items:center; justify-content:center; font-size:12px; padding:4px; text-align:center; color:#333; word-break:break-word; }
   .thumb img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
   .thumb button { position:absolute; top:4px; right:4px; border:none; border-radius:50%; width:26px; height:26px; background:rgba(0,0,0,.65); color:#fff; z-index:1; }
-  label { display:block; font-size:13px; color:var(--mu); margin:12px 0 4px; }
-  label.opt { display:flex; align-items:flex-start; gap:8px; font-size:14px; color:var(--tx); margin:8px 0 0; }
-  label.opt input { margin-top:2px; width:18px; height:18px; flex:none; }
-  textarea { width:100%; padding:10px; border:1px solid var(--bd); border-radius:10px; font-size:16px; background:var(--card); color:var(--tx); min-height:70px; resize:vertical; font-family:inherit; }
-  .hint { font-size:13px; color:var(--mu); line-height:1.45; }
+  .hint { font-size:13px; color:var(--mu); line-height:1.45; margin:8px 0 0; }
   .msg { padding:12px; border-radius:10px; margin-bottom:14px; font-size:14px; line-height:1.45; }
   .msg.err { background:#fde8e8; color:#a50e0e; }
   .msg.good { background:#e6f4ea; color:#137333; }
   .hidden { display:none !important; }
   .who { flex:1; min-width:0; }
   .who b { display:block; font-size:15px; }
-  .who span { font-size:13px; color:var(--mu); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:block; }
+  .who span { font-size:13px; color:var(--mu); }
+  .badge { display:inline-block; font-size:12px; padding:2px 8px; border-radius:999px; background:var(--soft); color:var(--c); font-weight:600; margin-left:4px; }
+  .badge.admin { background:#fef3e0; color:#b06000; }
   .item { border:1px solid var(--bd); border-radius:12px; padding:10px 12px; margin-top:10px; font-size:14px; line-height:1.45; }
   .item b { word-break:break-word; }
-  .item .sub { color:var(--mu); font-size:13px; margin-top:3px; }
+  .item .sub { color:var(--mu); font-size:13px; margin-top:3px; word-break:break-word; }
+  .item a { color:var(--c); }
   .spin { display:inline-block; width:16px; height:16px; border:2px solid #fff; border-top-color:transparent; border-radius:50%; animation:s 1s linear infinite; }
   @keyframes s { to { transform:rotate(360deg); } }
 </style>
@@ -50,172 +57,177 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>📤 Gửi tài liệu cho GrantecVN</h1>
-    <p>Chụp hoặc chọn tài liệu, hệ thống tự đọc, phân loại, lưu trữ và báo cho quản lý.</p>
+    <h1>📁 Tài liệu GrantecVN</h1>
+    <p>Chụp hoặc chọn tài liệu – hệ thống tự đọc, phân loại và lưu trữ.</p>
   </header>
 
   <div id="msg"></div>
 
-  <!-- TÀI KHOẢN -->
-  <div class="card">
+  <!-- ĐĂNG NHẬP -->
+  <div class="card" id="loginCard">
+    <strong>Đăng nhập</strong>
+    <label>Email</label>
+    <input id="email" type="email" autocomplete="username" placeholder="ten@gmail.com" autocapitalize="off">
+    <label>Mã truy cập</label>
+    <input id="code" type="password" autocomplete="current-password" placeholder="6 ký tự, quản lý gửi qua email" autocapitalize="characters"
+           onkeydown="if(event.key==='Enter')login()">
+    <label class="opt"><input type="checkbox" id="remember" checked> Ghi nhớ trên thiết bị này</label>
+    <div style="margin-top:12px"><button class="btn" id="btnLogin" onclick="login()">Đăng nhập</button></div>
+    <p class="hint">Chưa có mã? Liên hệ quản lý để được cấp.</p>
+  </div>
+
+  <!-- NGƯỜI DÙNG -->
+  <div class="card hidden" id="userCard">
     <div class="row">
-      <div class="who">
-        <b id="whoName">Chưa đăng nhập</b>
-        <span id="whoEmail">Đăng nhập bằng tài khoản Google của bạn</span>
-      </div>
-      <button class="btn small" id="btnLogin" onclick="login()">Đăng nhập Google</button>
-      <button class="btn sec small hidden" id="btnLogout" onclick="logout()">Đăng xuất</button>
+      <div class="who"><b id="whoName"></b><span id="whoInfo"></span></div>
+      <button class="btn sec small" onclick="logout()">Đăng xuất</button>
     </div>
   </div>
 
   <!-- GỬI TÀI LIỆU -->
-  <div class="card">
-    <div class="row">
-      <button class="btn" id="btnCam" onclick="document.getElementById('cam').click()">📷 Chụp ảnh</button>
-      <button class="btn sec" id="btnPick" onclick="document.getElementById('pick').click()">🖼️ Ảnh / PDF</button>
+  <div class="card hidden" id="uploadCard">
+    <strong>📤 Gửi tài liệu</strong>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" onclick="document.getElementById('cam').click()">📷 Chụp ảnh</button>
+      <button class="btn sec" onclick="document.getElementById('pick').click()">🖼️ Ảnh / PDF</button>
     </div>
     <input id="cam" type="file" accept="image/*" capture="environment">
     <input id="pick" type="file" accept="image/*,application/pdf" multiple>
     <div class="thumbs" id="thumbs"></div>
-
     <div id="modeBox" class="hidden">
       <label>Các tệp đã chọn là:</label>
-      <label class="opt"><input type="radio" name="mode" value="one" checked onchange="refreshUI()"> Các trang của <b>&nbsp;một&nbsp;</b> tài liệu</label>
-      <label class="opt"><input type="radio" name="mode" value="each" onchange="refreshUI()"> Mỗi tệp là <b>&nbsp;một tài liệu riêng</b></label>
+      <label class="opt"><input type="radio" name="mode" value="one" checked onchange="refresh()"> Các trang của <b>&nbsp;một&nbsp;</b> tài liệu</label>
+      <label class="opt"><input type="radio" name="mode" value="each" onchange="refresh()"> Mỗi tệp là <b>&nbsp;một tài liệu riêng</b></label>
     </div>
-
-    <label>Ghi chú cho quản lý (không bắt buộc)</label>
-    <textarea id="note" placeholder="Vd: Hợp đồng đã ký với khách hàng ABC, bản gốc đã gửi kế toán"></textarea>
-
-    <div style="margin-top:12px">
-      <button class="btn ok" id="btnUpload" onclick="upload()" disabled>📤 Gửi tài liệu</button>
-    </div>
-    <p class="hint" id="hint"></p>
+    <label>Ghi chú (không bắt buộc)</label>
+    <textarea id="note" placeholder="Vd: Hợp đồng đã ký với khách hàng ABC"></textarea>
+    <div style="margin-top:12px"><button class="btn ok" id="btnUpload" onclick="upload()" disabled>📤 Gửi tài liệu</button></div>
+    <p class="hint" id="upHint"></p>
   </div>
 
   <!-- KẾT QUẢ -->
   <div class="card hidden" id="resultCard">
-    <strong>Kết quả gửi</strong>
+    <strong>Kết quả</strong>
     <div id="results"></div>
+  </div>
+
+  <!-- QUẢN LÝ: NHẬP TỪ GOOGLE DRIVE -->
+  <div class="card hidden" id="importCard">
+    <strong>📂 Nhập tài liệu có sẵn trên Google Drive</strong>
+    <p class="hint">Mở thư mục (hoặc tệp) trên Google Drive → bấm <i>Chia sẻ → Sao chép đường liên kết</i> → dán vào đây.</p>
+    <label>Link thư mục hoặc tệp</label>
+    <input id="driveLink" type="text" placeholder="https://drive.google.com/drive/folders/...">
+    <label class="opt"><input type="checkbox" id="recursive" checked> Gồm cả thư mục con</label>
+    <label>Cách đưa vào Kho chính</label>
+    <select id="how">
+      <option value="copy">Sao chép – giữ nguyên bản gốc ở chỗ cũ</option>
+      <option value="move">Di chuyển bản gốc vào Kho chính (không tạo bản trùng)</option>
+    </select>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="btnImport" onclick="startImport()">🔎 Quét & nhập</button>
+      <button class="btn sec hidden" id="btnStop" onclick="stopImport()">⏸ Dừng</button>
+    </div>
+    <p class="hint" id="importInfo"></p>
+    <div id="importList"></div>
   </div>
 
   <!-- LỊCH SỬ -->
   <div class="card hidden" id="historyCard">
-    <div class="row"><strong style="flex:1">🕘 Tài liệu tôi đã gửi</strong>
-      <button class="btn sec small" id="btnHistory" onclick="loadHistory()">Tải danh sách</button></div>
+    <div class="row"><strong style="flex:1">🕘 Tài liệu tôi đã lưu</strong>
+      <button class="btn sec small" id="btnHistory" onclick="loadHistory()">Xem</button></div>
     <div id="history"></div>
   </div>
 </div>
 
 <script>
 /* =====================================================================
-   CẤU HÌNH – quản lý điền 2 dòng này
+   CẤU HÌNH DUY NHẤT: dán link Web app của Apps Script (kết thúc bằng /exec)
    ===================================================================== */
-const CLIENT_ID = 'DAN_CLIENT_ID_VAO_DAY.apps.googleusercontent.com';   // OAuth Client ID (công khai được)
-const API_URL   = 'DAN_LINK_APPS_SCRIPT_VAO_DAY';                      // Link Web app Apps Script, dạng https://script.google.com/macros/s/.../exec
+const API_URL = 'https://script.google.com/macros/s/AKfycbxeRBWGxAKBmcJbDDLpkhjKpd-i6-nSTu7ZHW40vZ2KX-LEciOND0BypyEzba1Q51-mmA/exec';
 
-const SCOPES = 'openid email profile';   // chỉ xin tên + email, KHÔNG xin quyền Drive của nhân viên
-const MAX_SIDE = 1800, QUALITY = 0.85;
+const MAX_SIDE = 1800, QUALITY = 0.85, GAP_MS = 7000;
+let files = [], user = null, cred = null, importing = false, stopReq = false;
 
-let files = [];
-let accessToken = null, tokenExp = 0, tokenClient = null, afterAuth = null;
-let user = null;   // { email, name, allowed }
+/* ---------------- Lưu trên thiết bị ---------------- */
+function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-/* ---------------- Tiện ích lưu tạm ---------------- */
-function sstore(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
-function lstore(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
-
-/* ---------------- Gọi máy chủ Apps Script ---------------- */
+/* ---------------- Gọi máy chủ ---------------- */
 async function api(action, payload) {
   if (API_URL.startsWith('DAN_')) throw new Error('Chưa điền API_URL trong index.html.');
   let r;
   try {
-    // Không đặt header riêng để trình duyệt gửi dạng "simple request" (tránh lỗi CORS với Apps Script)
-    r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, token: accessToken, ...(payload || {}) }) });
+    // Không đặt header riêng → trình duyệt gửi "simple request", Apps Script trả về được (không lỗi CORS)
+    r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, ...(cred || {}), ...(payload || {}) }) });
   } catch (e) { throw new Error('Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.'); }
-  let data;
-  try { data = await r.json(); } catch (e) { throw new Error('Máy chủ trả về lỗi (' + r.status + '). Báo cho quản lý.'); }
-  if (!data.ok) {
-    if (/đăng nhập/i.test(data.error || '')) { accessToken = null; tokenExp = 0; sstore('g_token', null); }
-    throw new Error(data.error || 'Lỗi không xác định');
-  }
-  return data;
+  let d;
+  try { d = await r.json(); } catch (e) { throw new Error('Máy chủ trả về lỗi (' + r.status + '). Kiểm tra lại API_URL hoặc báo quản lý.'); }
+  if (!d.ok) { const e = new Error(d.error || 'Lỗi không xác định'); e.code = d.code; throw e; }
+  return d;
 }
 
-/* ---------------- Đăng nhập Google ---------------- */
-function initGoogle() {
-  if (CLIENT_ID.startsWith('DAN_')) { showMsg('Chưa điền CLIENT_ID trong index.html.', true); return; }
-  tokenClient = google.accounts.oauth2.initTokenClient({
-    client_id: CLIENT_ID,
-    scope: SCOPES,
-    callback: async resp => {
-      if (resp.error) { afterAuth = null; return showMsg('Đăng nhập Google thất bại: ' + esc(resp.error), true); }
-      accessToken = resp.access_token;
-      tokenExp = Date.now() + (Number(resp.expires_in) - 60) * 1000;
-      sstore('g_token', JSON.stringify({ t: accessToken, e: tokenExp }));
-      try { await loadUser(); } catch (e) { return showMsg(esc(e.message), true); }
-      if (afterAuth) { const f = afterAuth; afterAuth = null; f(); }
-    },
-    error_callback: err => { afterAuth = null; showMsg('Không mở được cửa sổ đăng nhập (' + esc(err.type || 'lỗi') + '). Hãy cho phép pop-up rồi thử lại.', true); }
-  });
+/* ---------------- Đăng nhập ---------------- */
+async function login(silent) {
+  const email = document.getElementById('email').value.trim().toLowerCase();
+  const code = document.getElementById('code').value.trim().toUpperCase();
+  if (!email || !code) return showMsg('Hãy nhập email và mã truy cập.', true);
+  const b = document.getElementById('btnLogin');
+  busy(b, true, 'Đang đăng nhập...');
+  cred = { email, code };
+  try {
+    user = await api('login');
+    const saved = JSON.stringify(cred);
+    if (document.getElementById('remember').checked) ls('gtvn_cred', saved); else { ls('gtvn_cred', null); ss('gtvn_cred', saved); }
+    ls('gtvn_email', email);
+    showMsg(silent ? '' : 'Xin chào ' + esc(user.name) + '!');
+  } catch (e) {
+    cred = null; user = null;
+    if (e.code === 'AUTH') { ls('gtvn_cred', null); ss('gtvn_cred', null); }
+    showMsg(esc(e.message), true);
+  }
+  busy(b, false, 'Đăng nhập');
+  refresh();
 }
-function hasToken() { return accessToken && Date.now() < tokenExp; }
-function withToken(fn) {
-  if (hasToken()) return fn();
-  if (!tokenClient) return showMsg('Đang tải thư viện Google hoặc thiếu CLIENT_ID. Tải lại trang.', true);
-  afterAuth = fn;
-  tokenClient.requestAccessToken({ prompt: '', hint: lstore('last_email') || undefined });
-}
-async function loadUser() {
-  user = await api('whoami');
-  lstore('last_email', user.email);
-  refreshUI();
-  if (!user.allowed) showMsg('Tài khoản <b>' + esc(user.email) + '</b> chưa được cấp quyền gửi tài liệu. Hãy báo quản lý thêm email của bạn.', true);
-  else showMsg('Xin chào ' + esc(user.name) + '! Bạn có thể bắt đầu gửi tài liệu.');
-}
-function login() { withToken(async () => { if (!user) await loadUser(); }); }
 function logout() {
-  if (accessToken) { try { google.accounts.oauth2.revoke(accessToken, () => {}); } catch (e) {} }
-  accessToken = null; tokenExp = 0; user = null; sstore('g_token', null);
-  files = []; renderThumbs();
-  document.getElementById('results').innerHTML = '';
-  document.getElementById('history').innerHTML = '';
+  if (importing) stopReq = true;
+  cred = null; user = null; files = [];
+  ls('gtvn_cred', null); ss('gtvn_cred', null);
+  document.getElementById('code').value = '';
+  ['results', 'history', 'importList'].forEach(id => document.getElementById(id).innerHTML = '');
   document.getElementById('resultCard').classList.add('hidden');
-  refreshUI();
+  renderThumbs();
   showMsg('Đã đăng xuất.');
 }
-async function restoreSession() {
+function restore() {
+  document.getElementById('email').value = ls('gtvn_email') || '';
   try {
-    const s = JSON.parse(sstore('g_token') || 'null');
-    if (s && Date.now() < s.e) { accessToken = s.t; tokenExp = s.e; await loadUser(); }
-  } catch (e) { accessToken = null; sstore('g_token', null); showMsg(esc(e.message), true); }
-  refreshUI();
+    const c = JSON.parse(ls('gtvn_cred') || ss('gtvn_cred') || 'null');
+    if (c && c.email && c.code) { document.getElementById('email').value = c.email; document.getElementById('code').value = c.code; login(true); }
+  } catch (e) {}
+  refresh();
 }
 
 /* ---------------- Giao diện ---------------- */
+const isAdmin = () => user && user.role === 'Quản lý';
 const mode = () => (document.querySelector('input[name=mode]:checked') || {}).value || 'one';
-function refreshUI() {
-  const logged = !!user, ok = !!(user && user.allowed);
-  document.getElementById('whoName').textContent = logged ? user.name : 'Chưa đăng nhập';
-  document.getElementById('whoEmail').textContent = logged ? user.email + (ok ? '' : ' · chưa được cấp quyền') : 'Đăng nhập bằng tài khoản Google của bạn';
-  document.getElementById('btnLogin').classList.toggle('hidden', logged);
-  document.getElementById('btnLogout').classList.toggle('hidden', !logged);
-  document.getElementById('historyCard').classList.toggle('hidden', !ok);
-  ['btnCam', 'btnPick'].forEach(id => document.getElementById(id).disabled = !ok);
+function refresh() {
+  const logged = !!user;
+  document.getElementById('loginCard').classList.toggle('hidden', logged);
+  ['userCard', 'uploadCard', 'historyCard'].forEach(id => document.getElementById(id).classList.toggle('hidden', !logged));
+  document.getElementById('importCard').classList.toggle('hidden', !isAdmin());
+  if (logged) {
+    document.getElementById('whoName').innerHTML = esc(user.name) + `<span class="badge ${isAdmin() ? 'admin' : ''}">${esc(user.role)}</span>`;
+    document.getElementById('whoInfo').textContent = user.email + ' · lưu vào ' + user.kho;
+  }
   document.getElementById('modeBox').classList.toggle('hidden', files.length < 2);
   const n = files.length, docs = mode() === 'each' ? n : (n ? 1 : 0);
   const b = document.getElementById('btnUpload');
-  if (!b.querySelector('.spin')) {
-    b.disabled = !ok || !n;
-    b.textContent = docs > 1 ? `📤 Gửi ${docs} tài liệu` : '📤 Gửi tài liệu';
-  }
-  document.getElementById('hint').textContent = !logged ? 'Bước 1: Đăng nhập Google.'
-    : !ok ? 'Tài khoản của bạn chưa được cấp quyền.'
-    : !n ? 'Chụp nhiều lần nếu tài liệu có nhiều trang.'
-    : `${n} tệp · ${docs} tài liệu sẽ được gửi.`;
+  if (!b.querySelector('.spin')) { b.disabled = !logged || !n; b.textContent = docs > 1 ? `📤 Gửi ${docs} tài liệu` : '📤 Gửi tài liệu'; }
+  document.getElementById('upHint').textContent = !n ? 'Tài liệu nhiều trang: chụp lần lượt từng trang rồi bấm Gửi.' : `${n} tệp · ${docs} tài liệu sẽ được gửi.`;
 }
 
-/* ---------------- Chụp / chọn tệp ---------------- */
+/* ---------------- Chụp / chọn ---------------- */
 ['cam', 'pick'].forEach(id => document.getElementById(id).addEventListener('change', async e => {
   for (const f of e.target.files) {
     try { files.push(f.type === 'application/pdf' ? await readPdf(f) : await resizeImage(f)); }
@@ -252,73 +264,123 @@ function renderThumbs() {
   document.getElementById('thumbs').innerHTML = files.map((f, i) => `
     <div class="thumb">${f.preview ? `<img src="${f.preview}">` : `📄 ${esc(f.name)}`}
       <button onclick="removeFile(${i})">✕</button></div>`).join('');
-  refreshUI();
+  refresh();
 }
 function removeFile(i) { files.splice(i, 1); renderThumbs(); }
 
 /* ---------------- Gửi tài liệu ---------------- */
-function upload() { withToken(() => doUpload()); }
-
-async function doUpload() {
-  if (!files.length) return;
+async function upload() {
+  if (!files.length || !user) return;
   const b = document.getElementById('btnUpload');
   const note = document.getElementById('note').value.trim();
   const groups = mode() === 'each' ? files.map(f => [f]) : [files.slice()];
-  const results = document.getElementById('results');
+  const box = document.getElementById('results');
   document.getElementById('resultCard').classList.remove('hidden');
   showMsg('');
   const failed = [];
-  let okCount = 0;
+  let ok = 0;
   for (let g = 0; g < groups.length; g++) {
-    const docFiles = groups[g];
-    const label = docFiles.length > 1 ? `${docFiles.length} trang` : docFiles[0].name;
-    busy(b, true, groups.length > 1 ? `Đang gửi ${g + 1}/${groups.length}... (đọc & phân loại)` : 'Đang gửi, hệ thống đang đọc tài liệu...');
+    const doc = groups[g];
+    const label = doc.length > 1 ? `${doc.length} trang` : doc[0].name;
+    busy(b, true, groups.length > 1 ? `Đang gửi ${g + 1}/${groups.length}...` : 'Đang đọc & phân loại tài liệu...');
     const el = document.createElement('div');
     el.className = 'item';
     el.innerHTML = `🔄 <b>${esc(label)}</b><div class="sub">Đang đọc và phân loại...</div>`;
-    results.prepend(el);
+    box.prepend(el);
     try {
-      const r = await api('upload', { note, files: docFiles.map(f => ({ mimeType: f.mimeType, data: f.data, name: f.name })) });
-      if (r.duplicate) {
-        el.innerHTML = `⏭️ <b>${esc(label)}</b><div class="sub">${esc(r.message)}</div>`;
-      } else {
-        okCount++;
-        const m = r.meta;
-        el.innerHTML = `✅ <b>${esc(r.fileName)}</b>
-          <div class="sub">Đã lưu vào: ${esc(r.group)}</div>
-          <div class="sub">${esc([m.loai_tai_lieu, m.linh_vuc, m.ngay_gio_tai_lieu || 'không rõ ngày', m.nguoi_lien_quan].filter(Boolean).join(' · '))}</div>
-          <div class="sub">${esc(m.tom_tat)}</div>`;
-      }
+      const r = await api('upload', { note, files: doc.map(f => ({ mimeType: f.mimeType, data: f.data, name: f.name })) });
+      if (r.duplicate) el.innerHTML = `⏭️ <b>${esc(label)}</b><div class="sub">${esc(r.message)}</div>`;
+      else { ok++; el.innerHTML = resultHtml(r); }
     } catch (e) {
-      failed.push(...docFiles);
+      failed.push(...doc);
       el.innerHTML = `⚠️ <b>${esc(label)}</b><div class="sub">${esc(e.message)}</div>`;
-      if (!hasToken()) { // phiên hết hạn: giữ lại các tệp chưa gửi
-        for (let k = g + 1; k < groups.length; k++) failed.push(...groups[k]);
-        break;
-      }
+      if (e.code === 'AUTH' || e.code === 'QUOTA_DAY') { for (let k = g + 1; k < groups.length; k++) failed.push(...groups[k]); break; }
     }
   }
   files = failed;
   renderThumbs();
   busy(b, false, '📤 Gửi tài liệu');
-  refreshUI();
+  refresh();
   if (!failed.length) document.getElementById('note').value = '';
-  if (okCount) showMsg(`Đã gửi ${okCount} tài liệu. Quản lý đã được thông báo qua email.` + (failed.length ? ' Một số tệp chưa gửi được – bấm Gửi để thử lại.' : ''));
+  if (ok) showMsg(`Đã lưu ${ok} tài liệu.` + (isAdmin() ? '' : ' Quản lý đã được báo qua email.') + (failed.length ? ' Một số tệp chưa gửi được – bấm Gửi để thử lại.' : ''));
   else if (failed.length) showMsg('Chưa gửi được. Các tệp vẫn được giữ lại, bấm Gửi để thử lại.', true);
 }
+function resultHtml(r) {
+  const m = r.meta || {};
+  return `✅ <b>${esc(r.fileName)}</b>${r.link ? ` · <a href="${r.link}" target="_blank">Mở</a>` : ''}
+    <div class="sub">Đã lưu vào: ${esc((r.kho ? r.kho + ' / ' : '') + r.group)}${r.how ? ' · ' + esc(r.how) : ''}</div>
+    <div class="sub">${esc([m.loai_tai_lieu, m.linh_vuc, m.ngay_gio_tai_lieu || 'không rõ ngày', m.nguoi_lien_quan].filter(Boolean).join(' · '))}</div>
+    <div class="sub">${esc(m.tom_tat || '')}</div>`;
+}
+
+/* ---------------- Quản lý: nhập từ Drive ---------------- */
+async function startImport() {
+  const link = document.getElementById('driveLink').value.trim();
+  if (!link) return showMsg('Hãy dán link thư mục hoặc tệp Google Drive.', true);
+  const b = document.getElementById('btnImport'), list = document.getElementById('importList'), info = document.getElementById('importInfo');
+  busy(b, true, 'Đang quét...'); showMsg('');
+  let items;
+  try {
+    const r = await api('listDrive', { link, recursive: document.getElementById('recursive').checked });
+    items = r.items;
+    if (!items.length) { busy(b, false, '🔎 Quét & nhập'); return showMsg('Không tìm thấy tệp nào app đọc được (PDF, ảnh, Word, Excel, PowerPoint, Google Docs/Sheets/Slides).', true); }
+    if (r.truncated) showMsg('Thư mục có nhiều tệp – lượt này xử lý ' + items.length + ' tệp đầu. Chạy lại để nhập phần còn lại (tệp đã nhập sẽ tự bỏ qua).');
+  } catch (e) { busy(b, false, '🔎 Quét & nhập'); return showMsg(esc(e.message), true); }
+
+  list.innerHTML = items.map((it, i) => `<div class="item" id="im${i}">⏳ <b>${esc(it.path + it.name)}</b><div class="sub">Chờ xử lý</div></div>`).join('');
+  importing = true; stopReq = false;
+  document.getElementById('btnStop').classList.remove('hidden');
+  const how = document.getElementById('how').value;
+  const c = { done: 0, skip: 0, err: 0 };
+  const upd = () => info.textContent = `${items.length} tệp · ${c.done} đã nhập · ${c.skip} bỏ qua · ${c.err} lỗi` + (importing ? ' · Đang chạy, giữ màn hình mở (≈10 giây/tệp)' : '');
+  upd();
+  let last = 0;
+  for (let i = 0; i < items.length; i++) {
+    if (stopReq) break;
+    const el = document.getElementById('im' + i), name = esc(items[i].path + items[i].name);
+    busy(b, true, `Đang nhập ${i + 1}/${items.length}...`);
+    const wait = last + GAP_MS - Date.now();
+    if (wait > 0) await sleep(wait);
+    el.innerHTML = `🔄 <b>${name}</b><div class="sub">Đang đọc và phân loại...</div>`;
+    let tries = 0;
+    while (true) {
+      last = Date.now();
+      try {
+        const r = await api('importOne', { id: items[i].id, how });
+        if (r.skipped) { c.skip++; el.innerHTML = `⏭️ <b>${name}</b><div class="sub">${esc(r.message)}</div>`; }
+        else { c.done++; el.innerHTML = resultHtml(r); }
+        break;
+      } catch (e) {
+        if (e.code === 'BUSY' && tries++ < 2 && !stopReq) {
+          for (let s = 60; s > 0 && !stopReq; s -= 5) { el.innerHTML = `⏳ <b>${name}</b><div class="sub">Hệ thống bận, thử lại sau ${s} giây...</div>`; await sleep(5000); }
+          continue;
+        }
+        c.err++; el.innerHTML = `⚠️ <b>${name}</b><div class="sub">${esc(e.message)}</div>`;
+        if (e.code === 'QUOTA_DAY' || e.code === 'AUTH') { showMsg(esc(e.message) + ' Chạy lại sau – tệp đã nhập sẽ tự bỏ qua.', true); stopReq = true; }
+        break;
+      }
+    }
+    upd();
+  }
+  importing = false;
+  document.getElementById('btnStop').classList.add('hidden');
+  busy(b, false, '🔎 Quét & nhập');
+  upd();
+  if (!stopReq) showMsg(`Hoàn tất: ${c.done} tài liệu đã nhập vào Kho chính, ${c.skip} bỏ qua, ${c.err} lỗi.`);
+}
+function stopImport() { stopReq = true; document.getElementById('importInfo').textContent += ' · Đang dừng sau tệp hiện tại...'; }
 
 /* ---------------- Lịch sử ---------------- */
-function loadHistory() { withToken(() => doHistory()); }
-async function doHistory() {
+async function loadHistory() {
   const b = document.getElementById('btnHistory'), box = document.getElementById('history');
   busy(b, true, 'Đang tải...');
   try {
     const r = await api('history');
     box.innerHTML = r.items.length ? r.items.map(x => `
-      <div class="item"><b>${esc(x.ten)}</b>
-        <div class="sub">Gửi lúc ${esc(x.time)} · ${esc(x.loai)} · ${esc(String(x.thu_muc).split(' / ').pop())}</div>
+      <div class="item"><b>${esc(x.ten)}</b>${x.link ? ` · <a href="${x.link}" target="_blank">Mở</a>` : ''}
+        <div class="sub">Lưu lúc ${esc(x.time)} · ${esc(x.loai)} · ${esc(x.thu_muc)}</div>
         <div class="sub">${esc(x.tom_tat)}</div></div>`).join('')
-      : '<p class="hint">Bạn chưa gửi tài liệu nào.</p>';
+      : '<p class="hint">Chưa có tài liệu nào.</p>';
   } catch (e) { box.innerHTML = `<p class="hint">${esc(e.message)}</p>`; }
   busy(b, false, 'Tải lại');
 }
@@ -328,9 +390,7 @@ function busy(btn, on, text) { btn.disabled = on; btn.innerHTML = on ? `<span cl
 function showMsg(html, isErr) { document.getElementById('msg').innerHTML = html ? `<div class="msg ${isErr ? 'err' : 'good'}">${html}</div>` : ''; }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
 
-refreshUI();
-restoreSession();
+restore();
 </script>
-<script src="https://accounts.google.com/gsi/client" async onload="initGoogle()"></script>
 </body>
 </html>
